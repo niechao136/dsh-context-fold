@@ -26,7 +26,7 @@ Full result: C:\Users\...\dsh-spill\xxx-tool-42.txt
   name: dsh-context-fold
 ```
 
-装好后**重启 DeepSeek Harness**。
+装好后**重启 DeepSeek Harness**。支持 DSH `>=0.2.1-rc.2 <0.4.0`（同一构建跑 0.2 和 0.3 两代）。
 
 ### 2. 确认它在工作
 

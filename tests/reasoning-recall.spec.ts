@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { createAssistantMessage, createUserMessage } from '@deepseek-ai/dsh-llm'
-import { Session } from '@deepseek-ai/dsh-session'
+import type { Session } from '@deepseek-ai/dsh-session'
+import { createSession } from './session-fixture.ts'
 import { resolveConfig } from '../src/config.ts'
 import {
   REASONING_MARKER,
@@ -25,7 +26,7 @@ class MemorySpill implements ReasoningSpill {
 }
 
 function sessionWithReasoning(): Session {
-  const session = Session.create('recall-1' as never, undefined, undefined, undefined, [reasoningProjection as never])
+  const session = createSession('recall-1', [], [reasoningProjection as never])
   session.append('user/message', createUserMessage({ content: [{ type: 'text', text: 'go' }], source: { kind: 'user' } }), { surfaceOp: 'append' })
   session.append('assistant/message', {
     turn: 1,
@@ -64,7 +65,7 @@ describe('reasoning fold recovery path', () => {
     const spill = new MemorySpill()
     await recordReasoningFolds(session, planReasoningFolds(reasoningCandidates(session), 2, 9, resolveConfig()), spill)
 
-    const restored = Session.create('recall-1' as never, session.snapshotEvents() as never, undefined, undefined, [reasoningProjection as never])
+    const restored = createSession('recall-1', session.snapshotEvents(), [reasoningProjection as never])
     const assistant = restored.deriveMessages().find((message) => message.role === 'assistant')!
     expect((assistant.content[0] as { text: string }).text).toContain(spill.writes[0]!.locator)
   })

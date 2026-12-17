@@ -1,3 +1,16 @@
+## 0.6.0 — 2026-12-17
+
+### 修复：DSH 0.3.0 下加载失败
+
+0.3.0 把 `appendPluginRecord` / `pluginRecordOf` 从 `@deepseek-ai/dsh-session` 挪到了
+`@deepseek-ai/dsh-session-store`（session-store-package 迁移），而 `Session` 也改成了由
+`Session.fromData()` 构造。本插件还停在旧入口，于是插件一加载就报「does not provide an export named」。
+
+- 新增 `src/session-store.ts`：先试 `dsh-session-store`，没有就回退到 `dsh-session`，同一份构建跑两代 DSH。
+- 类型入口从 `@deepseek-ai/dsh-session/surface` 改到 `.../types`（0.2.3 起）。
+- 测试里的 Session 构造改用 `Session.fromData` + 内存 SessionData；`foldSurface` 改从 `dsh-session-store` 取。
+- `engines.dsh` / peer 范围改为 `>=0.2.1-rc.2 <0.4.0`，并声明 `dsh-session-store` peer 以便 DSH 运行时解析。
+
 # Changelog
 
 ## 0.5.2

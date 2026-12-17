@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { createAssistantMessage, createToolResultMessage, createUserMessage } from '@deepseek-ai/dsh-llm'
-import { Session } from '@deepseek-ai/dsh-session'
+import type { Session } from '@deepseek-ai/dsh-session'
+import { createSession } from './session-fixture.ts'
 import { resolveConfig } from '../src/config.ts'
 import { locatorOf, buildReport, registerRoutes, readOriginal, type RouteDeps } from '../src/routes.ts'
 import { FOLD_MARKER } from '../src/format.ts'
@@ -24,7 +25,7 @@ describe('locatorOf', () => {
 })
 
 function sessionWithFolds(): Session {
-  const session = Session.create('route-1' as never, undefined, undefined, undefined, [reasoningProjection as never])
+  const session = createSession('route-1', [], [reasoningProjection as never])
   session.append('user/message', createUserMessage({ content: [{ type: 'text', text: 'go' }], source: { kind: 'user' } }), { surfaceOp: 'append' })
   const callId = 'call_a'
   session.append('assistant/message', {

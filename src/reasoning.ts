@@ -32,8 +32,9 @@
  * @module dsh-context-fold/reasoning
  */
 import type { AssistantMessage, ContentBlock, Message } from '@deepseek-ai/dsh-llm'
-import { appendPluginRecord, pluginRecordOf, type Session, type SessionEvent, type SessionSeq } from '@deepseek-ai/dsh-session'
-import type { SessionMessageProjection, SessionMessageProjectionContext } from '@deepseek-ai/dsh-session/surface'
+import type { Session, SessionEvent, SessionSeq } from '@deepseek-ai/dsh-session'
+import type { SessionMessageProjection, SessionMessageProjectionContext } from '@deepseek-ai/dsh-session/types'
+import { appendPluginRecord, pluginRecordOf } from './session-store.ts'
 import type { SpillStore } from '@deepseek-ai/dsh-spill'
 import type { ContextFoldConfig } from './config.ts'
 import { FOLD_MARKER } from './format.ts'

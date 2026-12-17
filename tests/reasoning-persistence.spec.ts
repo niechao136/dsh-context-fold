@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { createAssistantMessage, createUserMessage } from '@deepseek-ai/dsh-llm'
-import { KNOWN_SESSION_EVENT_TYPES, Session } from '@deepseek-ai/dsh-session'
+import { KNOWN_SESSION_EVENT_TYPES, type Session } from '@deepseek-ai/dsh-session'
+import { createSession } from './session-fixture.ts'
 import { resolveConfig } from '../src/config.ts'
 import {
   REASONING_EVENT,
@@ -26,7 +27,7 @@ import {
  * mode is silent until a user reopens the session and finds it gone.
  */
 function sessionWithFold(): Session {
-  const session = Session.create('persist-1' as never, undefined, undefined, undefined, [reasoningProjection as never])
+  const session = createSession('persist-1', [], [reasoningProjection as never])
   session.append('user/message', createUserMessage({ content: [{ type: 'text', text: 'go' }], source: { kind: 'user' } }), { surfaceOp: 'append' })
   session.append('assistant/message', {
     turn: 1,
@@ -60,7 +61,7 @@ describe('decision record persistence', () => {
     // A plain append of an invented type (the bug this design avoids) carries no
     // ignorable marker, which is exactly what the persistence gate refuses.
     // `append` is typed against SessionEventMap, so an invented type needs a cast.
-    const session = Session.create('persist-2' as never) as unknown as {
+    const session = createSession('persist-2') as unknown as {
       append(type: string, data: unknown): { ignorable?: boolean; type: string }
     }
     session.append('plugin:context-fold/fake', { targets: [] })
@@ -71,7 +72,7 @@ describe('decision record persistence', () => {
 
   it('still folds the request after a replay of the persisted log', () => {
     const session = sessionWithFold()
-    const restored = Session.create('persist-1' as never, session.snapshotEvents() as never, undefined, undefined, [reasoningProjection as never])
+    const restored = createSession('persist-1', session.snapshotEvents(), [reasoningProjection as never])
     const assistant = restored.deriveMessages().find((message) => message.role === 'assistant')!
     const reasoning = assistant.content.filter((block) => block.type === 'reasoning')[0] as { text: string }
     expect(reasoning.text).toContain('[context-fold] [reasoning]')

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { createAssistantMessage, createUserMessage } from '@deepseek-ai/dsh-llm'
-import { Session } from '@deepseek-ai/dsh-session'
+import type { Session } from '@deepseek-ai/dsh-session'
+import { createSession } from './session-fixture.ts'
 import { resolveConfig } from '../src/config.ts'
 import { reportOf } from '../src/measure.ts'
 import {
@@ -15,7 +16,7 @@ const BIG = (seed: string): string => seed.repeat(2000)
 
 /** One assistant message with several reasoning blocks interleaved with a tool call. */
 function sessionWithManyReasoningBlocks(): Session {
-  const session = Session.create('reason-many' as never, undefined, undefined, undefined, [reasoningProjection as never])
+  const session = createSession('reason-many', [], [reasoningProjection as never])
   session.append('user/message', createUserMessage({ content: [{ type: 'text', text: 'go' }], source: { kind: 'user' } }), { surfaceOp: 'append' })
   const assistant = createAssistantMessage({
     content: [
@@ -66,7 +67,7 @@ describe('multiple reasoning blocks in one message', () => {
     // The report must measure exactly the blocks the decision folded. A message
     // that keeps a short block (below MIN_REASONING_CHARS) must not have that
     // block's characters attributed to the fold.
-    const session = Session.create('reason-report' as never, undefined, undefined, undefined, [reasoningProjection as never])
+    const session = createSession('reason-report', [], [reasoningProjection as never])
     session.append('user/message', createUserMessage({ content: [{ type: 'text', text: 'go' }], source: { kind: 'user' } }), { surfaceOp: 'append' })
     session.append('assistant/message', {
       turn: 1,

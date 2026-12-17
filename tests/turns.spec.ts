@@ -4,7 +4,8 @@ import {
   createUserMessage,
   type ContentBlock,
 } from '@deepseek-ai/dsh-llm'
-import { Session } from '@deepseek-ai/dsh-session'
+import type { Session } from '@deepseek-ai/dsh-session'
+import { createSession } from './session-fixture.ts'
 import { resolveConfig, type ContextFoldConfig } from '../src/config.ts'
 import {
   ARG_MARKER,
@@ -20,7 +21,7 @@ import {
 const text = (value: string): ContentBlock[] => [{ type: 'text', text: value }]
 
 function writeSession(): { session: Session; seqs: number[] } {
-  const session = Session.create('turns-test' as never)
+  const session = createSession('turns-test')
   const seqs: number[] = []
   const writeTo = (turn: number, step: number, path: string, body: string) => {
     const args = JSON.stringify({ file_path: path, content: body })
@@ -74,7 +75,7 @@ describe('planArgFolds (scheme B)', () => {
   })
 
   it('folds superseded edits, including a write followed by an edit', () => {
-    const session = Session.create('turns-edit' as never)
+    const session = createSession('turns-edit')
     const append = (seqKey: string, name: string, args: string) => {
       const msg = createAssistantMessage({
         content: [{ type: 'tool-call', id: seqKey as never, name, arguments: args }],
@@ -162,7 +163,7 @@ describe('turnProjection', () => {
   })
 
   it('archives an old turn end-to-end: keeps text, folds calls/reasoning, one pointer', async () => {
-    const session = Session.create('turn-e2e' as never, undefined, undefined, undefined, [turnProjection as never])
+    const session = createSession('turn-e2e', [], [turnProjection as never])
     session.append('user/message', createUserMessage({ content: [{ type: 'text', text: 'deploy now' }], source: { kind: 'user' } }), { surfaceOp: 'append' })
     const assistant = createAssistantMessage({
       content: [
@@ -191,7 +192,7 @@ describe('turnProjection', () => {
   })
 
   it('collapses a tool-call-only assistant message to [turn archived]', async () => {
-    const session = Session.create('turn-shell' as never, undefined, undefined, undefined, [turnProjection as never])
+    const session = createSession('turn-shell', [], [turnProjection as never])
     session.append('user/message', createUserMessage({ content: [{ type: 'text', text: 'go' }], source: { kind: 'user' } }), { surfaceOp: 'append' })
     const assistant = createAssistantMessage({
       content: [{ type: 'tool-call', id: 'c1' as never, name: 'write', arguments: 'x'.repeat(500) }],
@@ -208,7 +209,7 @@ describe('turnProjection', () => {
 describe('panel reporting of new fold kinds', () => {
   it('reports argument folds and turn archives separately', async () => {
     const { reportOf, renderReport } = await import('../src/measure.ts')
-    const session = Session.create('report-turns' as never, undefined, undefined, undefined, [turnProjection as never])
+    const session = createSession('report-turns', [], [turnProjection as never])
     session.append('user/message', createUserMessage({ content: [{ type: 'text', text: 'go' }], source: { kind: 'user' } }), { surfaceOp: 'append' })
     const mk = (id: string, path: string, body: string) => createAssistantMessage({
       content: [
@@ -235,7 +236,7 @@ describe('panel reporting of new fold kinds', () => {
 
 describe('archived-turn dedup', () => {
   it('does not re-archive a turn that is already recorded', async () => {
-    const session = Session.create('dedup-test' as never)
+    const session = createSession('dedup-test')
     // Build enough turns so turn 1 is archiveable at currentTurn 10
     for (let t = 1; t <= 6; t++) {
       const u = createUserMessage({ content: text(`q${t}`), source: { kind: 'user' } })

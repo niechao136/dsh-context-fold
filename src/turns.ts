@@ -21,13 +21,9 @@
  * @module dsh-context-fold/turns
  */
 import type { ContentBlock, Message } from '@deepseek-ai/dsh-llm'
-import {
-  appendPluginRecord,
-  type Session,
-  type SessionEvent,
-  type SessionSeq,
-} from '@deepseek-ai/dsh-session'
-import type { SessionMessageProjection, SessionMessageProjectionContext } from '@deepseek-ai/dsh-session/surface'
+import type { Session, SessionEvent, SessionSeq } from '@deepseek-ai/dsh-session'
+import type { SessionMessageProjection, SessionMessageProjectionContext } from '@deepseek-ai/dsh-session/types'
+import { appendPluginRecord } from './session-store.ts'
 import type { SpillStore } from '@deepseek-ai/dsh-spill'
 import type { ContextFoldConfig } from './config.ts'
 import { codePointLength } from './rules.ts'

@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { createAssistantMessage, createUserMessage } from '@deepseek-ai/dsh-llm'
-import { appendPluginRecord, Session } from '@deepseek-ai/dsh-session'
+import type { Session } from '@deepseek-ai/dsh-session'
+import { appendPluginRecord } from '../src/session-store.ts'
+import { createSession } from './session-fixture.ts'
 import { resolveConfig } from '../src/config.ts'
 import { renderReport, reportOf } from '../src/measure.ts'
 import {
@@ -58,7 +60,7 @@ describe('foldReasoningText', () => {
 })
 
 function sessionWithOldToolTurn(): Session {
-  const session = Session.create('reason-1' as never, undefined, undefined, undefined, [reasoningProjection as never])
+  const session = createSession('reason-1', [], [reasoningProjection as never])
   session.append('user/message', createUserMessage({ content: [{ type: 'text', text: 'go' }], source: { kind: 'user' } }), { surfaceOp: 'append' })
   const assistant = createAssistantMessage({
     content: [{ type: 'reasoning', text: LONG }, { type: 'tool-call', id: 'call_1' as never, name: 'read', arguments: '{}' }],
@@ -88,7 +90,7 @@ describe('planReasoningFolds', () => {
     // `dsh-llm-deepseek` drops plain-turn reasoning; `dsh-router-core` does not.
     // The default therefore saves nothing on the former and the opt-in captures
     // the real bytes on the latter.
-    const session = Session.create('reason-plain' as never)
+    const session = createSession('reason-plain')
     session.append('user/message', createUserMessage({ content: [{ type: 'text', text: 'go' }], source: { kind: 'user' } }), { surfaceOp: 'append' })
     const assistant = createAssistantMessage({
       content: [{ type: 'reasoning', text: LONG }, { type: 'text', text: 'answer' }],
@@ -153,7 +155,7 @@ describe('reasoningProjection', () => {
   it('survives a restore through a replay of the same log', () => {
     const session = sessionWithOldToolTurn()
     recordReasoningFolds(session, planReasoningFolds(reasoningCandidates(session), 2, 9, resolveConfig()))
-    const restored = Session.create('reason-1' as never, session.snapshotEvents() as never, undefined, undefined, [reasoningProjection as never])
+    const restored = createSession('reason-1', session.snapshotEvents(), [reasoningProjection as never])
     expect(JSON.stringify(restored.deriveMessages())).toContain(REASONING_MARKER)
   })
 
@@ -164,7 +166,7 @@ describe('reasoningProjection', () => {
     // missing registration, so it is pinned here rather than assumed.
     const session = sessionWithOldToolTurn()
     recordReasoningFolds(session, planReasoningFolds(reasoningCandidates(session), 2, 9, resolveConfig()))
-    const restored = Session.create('reason-1' as never, session.snapshotEvents() as never)
+    const restored = createSession('reason-1', session.snapshotEvents())
     const assistant = restored.deriveMessages().find((message) => message.role === 'assistant')!
     const reasoning = assistant.content.filter((block) => block.type === 'reasoning')[0] as { text: string }
     expect(reasoning.text).toBe(LONG)

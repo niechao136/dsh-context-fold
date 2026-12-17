@@ -5,7 +5,9 @@ import {
   createUserMessage,
   type ContentBlock,
 } from '@deepseek-ai/dsh-llm'
-import { Session, deriveEventMessage, foldSurface, type SessionSeq } from '@deepseek-ai/dsh-session'
+import { deriveEventMessage, type SessionSeq, type Session } from '@deepseek-ai/dsh-session'
+import { foldSurface } from '@deepseek-ai/dsh-session-store'
+import { createSession } from './session-fixture.ts'
 import { SpillLocator, type SaveTextSpill, type SpillRef, type SpillStore } from '@deepseek-ai/dsh-spill'
 import { resolveConfig, type ContextFoldConfig } from '../src/config.ts'
 import { FOLD_MARKER } from '../src/format.ts'
@@ -74,7 +76,7 @@ function toolPair(
 }
 
 function freshSession(): Session {
-  const session = Session.create('s1' as never)
+  const session = createSession('s1')
   session.append('user/message', createUserMessage({ content: text('go'), source: { kind: 'user' } }), { surfaceOp: 'append' })
   return session
 }

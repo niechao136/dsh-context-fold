@@ -7,7 +7,8 @@ import {
   createUserMessage,
   type ContentBlock,
 } from '@deepseek-ai/dsh-llm'
-import { Session, type SessionSeq } from '@deepseek-ai/dsh-session'
+import type { Session, SessionSeq } from '@deepseek-ai/dsh-session'
+import { createSession } from './session-fixture.ts'
 import { SpillLocator, type SaveTextSpill, type SpillRef, type SpillStore } from '@deepseek-ai/dsh-spill'
 import { apply, describeDecision, liveConfigOf } from '../src/index.ts'
 import { resolveConfig } from '../src/config.ts'
@@ -116,7 +117,7 @@ function addPair(session: Session, input: { turn: number; step: number; toolName
  * `keepRecentSteps`, which is what a real reconnaissance stage looks like.
  */
 function sessionWithTurnOne(): Session {
-  const session = Session.create('plug-1' as never)
+  const session = createSession('plug-1')
   session.append('user/message', createUserMessage({ content: text('go'), source: { kind: 'user' } }), { surfaceOp: 'append' })
   addPair(session, { turn: 1, step: 1, toolName: 'ops_bash', content: `=== deps ===\n${'x'.repeat(4000)}` })
   addPair(session, { turn: 1, step: 2, toolName: 'ops_grep', content: `hit\n${'y'.repeat(5000)}` })
@@ -367,7 +368,7 @@ describe('reasoning folding is wired through the plugin', () => {
   })
 
   it('records a reasoning decision for an aged tool-call turn', async () => {
-    const session = Session.create('plug-reason' as never)
+    const session = createSession('plug-reason')
     session.append('user/message', createUserMessage({ content: text('go'), source: { kind: 'user' } }), { surfaceOp: 'append' })
     const assistant = createAssistantMessage({
       content: [{ type: 'reasoning', text: 'r'.repeat(5000) }, { type: 'tool-call', id: 'call_r' as never, name: 'read', arguments: '{}' }],
